@@ -79,7 +79,7 @@ jobs:
         with:
           persist-credentials: false
       # Java 21, as ci.yml.
-      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21.0.13+9.0.LTS"
@@ -157,7 +157,7 @@ jobs:
           echo "LAST_UPDATED=$(date -u -d "$latest" +%Y%m%d%H%M%S)" >> "$GITHUB_ENV"
       - name: Make the repository
         run: scripts/maven-repo site "$RUNNER_TEMP/releases" "$RUNNER_TEMP/site" "$LAST_UPDATED"
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ runner.temp }}/site
       - id: deployment
