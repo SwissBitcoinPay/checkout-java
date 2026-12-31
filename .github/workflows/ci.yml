@@ -51,7 +51,7 @@ jobs:
         run: java -version
       - name: The pinned copy of the specification
         run: scripts/spec check
-      # The Maven Wrapper: Maven 3.10.1, its SHA-256 checked (.mvn/wrapper).
+      # The Maven Wrapper: Maven 3.10.3, its SHA-256 checked (.mvn/wrapper).
       - name: Build, lint, tests, jars and format
         run: ./mvnw -B verify
       # What a release would upload: the jar, its sources and its javadoc.
