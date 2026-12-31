@@ -717,8 +717,8 @@ Not in this version: refunds, webhooks, and showing open (unpaid) invoices in th
 
 Report a vulnerability privately: [SECURITY.md](SECURITY.md).
 
-**Cryptography.** secp256k1 is Bitcoin Core's libsecp256k1 0.8.0, the commit secp256k1-kmp 0.24.0
-builds (its `native/secp256k1`, 6e2c8bc), through ACINQ's JNI bindings
+**Cryptography.** secp256k1 is Bitcoin Core's libsecp256k1, a commit after its version 0.8.0: the
+one secp256k1-kmp 0.25.0 builds (its `native/secp256k1`, a0e2e23), through ACINQ's JNI bindings
 ([Dependencies](#dependencies)); ChaCha20, HMAC-SHA256 and SHA-256 are the JDK's, and random bytes
 come from `SecureRandom`.
 
@@ -728,8 +728,9 @@ come from `SecureRandom`.
   that depends on the secret; its `ctime_tests` check it); and the MACs of NIP-44, compared with
   `MessageDigest.isEqual` (SPEC.md §27).
 - **Not in constant time**: the shared point of NIP-44 (its ECDH). libsecp256k1's constant-time
-  ECDH, `secp256k1_ecdh` (over `secp256k1_ecmult_const`), gives only the SHA-256 of the point, and
-  secp256k1-kmp offers no other: NIP-44 needs the point's x unhashed. The package computes it with
+  ECDH, `secp256k1_ecdh` (over `secp256k1_ecmult_const`), gives the SHA-256 of the point by
+  default, and NIP-44 needs the point's x unhashed: secp256k1-kmp offers it since 0.25.0, and the
+  package does not use it yet. It computes the point with
   `secp256k1_ec_pubkey_tweak_mul`, whose `secp256k1_ecmult` takes a time that depends on the
   secret scalar. That scalar is an order's sale secret (derived from the key and the order's
   reference), multiplied by the merchant's reading key when the order's declarations and leases are
@@ -774,9 +775,9 @@ should keep those bounds and send the headers it is given (the User-Agent).
 
 | Artifact                                  | Version | Why                                                                                                                                                                                                                                                                           |
 | ----------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fr.acinq.secp256k1:secp256k1-kmp-jvm`    | 0.24.0  | secp256k1: BIP-340 Schnorr signatures (with 32 fresh random bytes of auxiliary data) and their verification, x-only keys, `lift_x`, the shared point of NIP-44. ACINQ's bindings to Bitcoin Core's libsecp256k1 (audited, the reference of BIP-340), maintained for its wallets. |
-| `fr.acinq.secp256k1:secp256k1-kmp-jni-jvm` | 0.24.0  | Their JNI implementation, at run time, with libsecp256k1 built for Linux (x86-64, arm64), macOS (universal) and Windows (x86-64): extracted to a temporary directory at first use (`fr.acinq.secp256k1.tmpdir`, else `java.io.tmpdir`).                                     |
-| `org.jetbrains.kotlin:kotlin-stdlib`      | 2.4.21  | Kotlin's standard library, which secp256k1-kmp (written in Kotlin) needs: its latest (secp256k1-kmp names 2.3.10; Kotlin's library reads older code), and `org.jetbrains:annotations` 26.1.0, its own (annotations only).                                                     |
+| `fr.acinq.secp256k1:secp256k1-kmp-jvm`    | 0.25.0  | secp256k1: BIP-340 Schnorr signatures (with 32 fresh random bytes of auxiliary data) and their verification, x-only keys, `lift_x`, the shared point of NIP-44. ACINQ's bindings to Bitcoin Core's libsecp256k1 (audited, the reference of BIP-340), maintained for its wallets. |
+| `fr.acinq.secp256k1:secp256k1-kmp-jni-jvm` | 0.25.0  | Their JNI implementation, at run time, with libsecp256k1 built for Linux (x86-64, arm64), macOS (universal) and Windows (x86-64): extracted to a temporary directory at first use (`fr.acinq.secp256k1.tmpdir`, else `java.io.tmpdir`).                                     |
+| `org.jetbrains.kotlin:kotlin-stdlib`      | 2.5.0   | Kotlin's standard library, which secp256k1-kmp (written in Kotlin) needs: its latest (secp256k1-kmp names 2.3.10; Kotlin's library reads older code), and `org.jetbrains:annotations` 26.1.0, its own (annotations only).                                                     |
 
 Java has no secp256k1 of its own (the JDK removed its curve in Java 16), and no BIP-340.
 Everything else is the JDK's: HTTP and WebSockets (`java.net.http`), SHA-256 and HMAC
@@ -787,12 +788,12 @@ reads (an HTTP answer, a relay's message, a record, a stored invoice, the explor
 goes through its own reader, as JavaScript's `JSON.parse` reads it (SPEC.md §2: the last member of
 a name counts, a number of any length is a double, a lone surrogate is kept, nothing but RFC 8259)
 and no more than 64 arrays and objects nested: no Java JSON library reads it so as it is. The tests
-use JUnit Jupiter 6.1.3, and Jackson 2.23.0 and Gson 2.15.0 to check that neither writes a key.
+use JUnit Jupiter 6.1.3, and Jackson 2.23.1 and Gson 2.15.0 to check that neither writes a key.
 
-The build: Maven 3.10.1 through the Maven Wrapper (its SHA-256 checked), and its plugins, each
-pinned: the compiler 3.16.0 (javac with every lint warning an error, for Java 17), Surefire 3.6.1,
+The build: Maven 3.10.3 through the Maven Wrapper (its SHA-256 checked), and its plugins, each
+pinned: the compiler 3.16.0 (javac with every lint warning an error, for Java 17), Surefire 3.7.0,
 the jar 3.5.1, sources 3.4.0 and javadoc 3.12.0 plugins (javadoc's lint too), the Enforcer 3.7.0
-(Maven and Java versions, no version range, one version of each dependency), Spotless 3.11.0 with
+(Maven and Java versions, no version range, one version of each dependency), Spotless 3.12.0 with
 google-java-format 2.0.0 (the format), the clean, resources, install, deploy and site plugins
 Maven's lifecycle names, and for releases GPG 3.2.8.
 
@@ -816,7 +817,7 @@ scripts/check # the pinned specification, the build (checksums, javac lint, the 
 ```
 
 It needs a JDK 21 or later (the format check, google-java-format, runs there only; on 17, the rest
-runs). The Maven Wrapper (`./mvnw`) downloads Maven 3.10.1 and checks its SHA-256. `scripts/check
+runs). The Maven Wrapper (`./mvnw`) downloads Maven 3.10.3 and checks its SHA-256. `scripts/check
 <JDK home>…` runs the build and the tests again on each JDK given, as the CI does on 17 and 25. The
 tests run local Nostr relays and fakes of breez.tips, of the rate sources, of the explorers
 (mempool.space and a merchant's Bitcoin node, REST and WebSocket) and of BlockCypher: no network. One test class or method:
