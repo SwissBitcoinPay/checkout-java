@@ -17,7 +17,7 @@ payment.
 - Amounts are exact: strings of digits (sats, a currency's minor units), never floating-point.
 
 The protocol is specified, for implementations in other languages, in
-[sattleme/checkout-spec](https://github.com/sattleme/checkout-spec) (`SPEC.md`),
+[SwissBitcoinPay/checkout-spec](https://github.com/SwissBitcoinPay/checkout-spec) (`SPEC.md`),
 with conformance vectors every implementation passes. This version implements its version 1.0.0
 (`spec/PIN.json`).
 
@@ -792,7 +792,7 @@ use JUnit Jupiter 6.1.3, and Jackson 2.23.1 and Gson 2.15.0 to check that neithe
 
 The build: Maven 3.10.3 through the Maven Wrapper (its SHA-256 checked), and its plugins, each
 pinned: the compiler 3.16.0 (javac with every lint warning an error, for Java 17), Surefire 3.7.0,
-the jar 3.5.1, sources 3.4.0 and javadoc 3.12.0 plugins (javadoc's lint too), the Enforcer 3.7.0
+the jar 3.5.1, sources 3.5.0 and javadoc 3.12.0 plugins (javadoc's lint too), the Enforcer 3.8.0
 (Maven and Java versions, no version range, one version of each dependency), Spotless 3.12.0 with
 google-java-format 2.0.0 (the format), the clean, resources, install, deploy and site plugins
 Maven's lifecycle names, and for releases GPG 3.2.8.
@@ -807,7 +807,7 @@ which bytes each version is.
 The package's public API is the package `me.sattle.checkout`: `SattlemeClient`, its builder, the
 data model and the exceptions; everything else (`me.sattle.checkout.internal…`, not exported by the
 module) is internal. Implementations in other languages follow
-[`SPEC.md`](https://github.com/sattleme/checkout-spec/blob/main/SPEC.md) and pass its conformance
+[`SPEC.md`](https://github.com/SwissBitcoinPay/checkout-spec/blob/main/SPEC.md) and pass its conformance
 vectors; the invoices they store are the same JSON.
 
 ## Development
@@ -827,7 +827,7 @@ tests run local Nostr relays and fakes of breez.tips, of the rate sources, of th
 ./mvnw spotless:apply # the format, on JDK 21 or later
 ```
 
-`spec/` is a copy of [sattleme/checkout-spec](https://github.com/sattleme/checkout-spec)
+`spec/` is a copy of [SwissBitcoinPay/checkout-spec](https://github.com/SwissBitcoinPay/checkout-spec)
 pinned to one commit (`spec/PIN.json`, checked file by file by `scripts/spec check` and by the
 tests), never edited here. Its vectors are what the tests check the package against: the
 conformance vectors, the merchant's app's vectors (`spec/vectors/app/app.json`) and the vectors an
