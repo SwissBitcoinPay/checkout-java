@@ -168,7 +168,7 @@ site() {
     echo '<body style="font-family: sans-serif; max-width: 46em; margin: 2em auto; padding: 0 1em">'
     echo '<h1>maven.sattle.me</h1>'
     echo "<p>The Maven repository of <code>$group:$artifact</code>, the sattle.me checkout package"
-    echo 'for Java: <a href="https://github.com/sattleme/checkout-java">sattleme/checkout-java</a>.</p>'
+    echo 'for Java: <a href="https://github.com/SwissBitcoinPay/checkout-java">SwissBitcoinPay/checkout-java</a>.</p>'
     echo '<p>Versions:</p><ul>'
     for version in $(printf '%s\n' "$versions" | sort -rV); do
       echo "<li><a href=\"$group_path/$artifact/$version/\">$version</a></li>"
